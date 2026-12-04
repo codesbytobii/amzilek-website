@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900">
+<defs><g id="pal"><rect x="0" y="0" width="420" height="26" fill="#8A6430"/><rect x="20" y="26" width="40" height="20" fill="#6E4E24"/><rect x="190" y="26" width="40" height="20" fill="#6E4E24"/><rect x="360" y="26" width="40" height="20" fill="#6E4E24"/></g><g id="sack"><rect width="130" height="90" rx="38" fill="#E9D7AE"/><rect x="0" y="0" width="130" height="90" rx="38" fill="none" stroke="#C9AE77" stroke-width="4"/><path d="M45 45 q20 -30 40 0 q-20 18 -40 0z" fill="#4E8E2E"/></g></defs><rect width="1200" height="900" fill="#F3EBDB"/>
+<rect y="0" width="1200" height="120" fill="#05391E"/>
+<g fill="#0E5A32"><rect x="80" y="120" width="40" height="560"/><rect x="1080" y="120" width="40" height="560"/></g>
+<rect y="680" width="1200" height="220" fill="#D8CBB0"/>
+<g fill="#FCEFC9" opacity=".6"><rect x="300" y="160" width="160" height="40" rx="6"/><rect x="740" y="160" width="160" height="40" rx="6"/></g>
+
+<use href="#pal" x="170" y="654"/><use href="#pal" x="640" y="654"/>
+
+<g transform="translate(180 564)"><use href="#sack"/><use href="#sack" x="135"/><use href="#sack" x="270"/></g>
+<g transform="translate(245 474)"><use href="#sack"/><use href="#sack" x="135"/></g>
+<g transform="translate(312 384)"><use href="#sack"/></g>
+<g transform="translate(650 564)"><use href="#sack"/><use href="#sack" x="135"/><use href="#sack" x="270"/></g>
+<g transform="translate(715 474)"><use href="#sack"/><use href="#sack" x="135"/></g>
+<g transform="translate(990 520)"><rect width="120" height="140" fill="#B48A3D"/><rect x="0" y="40" width="120" height="8" fill="#8A6430"/><rect x="0" y="92" width="120" height="8" fill="#8A6430"/></g>
+</svg>

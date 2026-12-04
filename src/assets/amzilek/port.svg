@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B4A2A"/><stop offset="1" stop-color="#1F6B3B"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E5A32"/><stop offset="1" stop-color="#05391E"/></linearGradient>
+</defs>
+<rect width="1200" height="900" fill="url(#sky)"/>
+<circle cx="250" cy="220" r="90" fill="#D9B56A" opacity=".9"/>
+<rect y="600" width="1200" height="300" fill="url(#sea)"/>
+<g stroke="#D9B56A" stroke-width="4" opacity=".35"><path d="M80 680h160M420 720h220M800 690h180M150 800h260M700 820h300"/></g>
+<!-- crane -->
+<g fill="#D9B56A"><rect x="960" y="250" width="22" height="360"/><rect x="760" y="250" width="380" height="20"/><rect x="900" y="230" width="90" height="30"/><rect x="820" y="270" width="4" height="150"/><rect x="800" y="420" width="44" height="14"/></g>
+<rect x="940" y="560" width="62" height="50" fill="#B48A3D"/>
+<!-- ship -->
+<path d="M150 600 H930 L880 690 H210 Z" fill="#F6F1E7"/>
+<path d="M190 660 H895 L880 690 H210Z" fill="#B48A3D"/>
+<g>
+<rect x="250" y="530" width="120" height="70" fill="#4E8E2E"/><rect x="372" y="530" width="120" height="70" fill="#D9B56A"/><rect x="494" y="530" width="120" height="70" fill="#7DB255"/><rect x="616" y="530" width="120" height="70" fill="#B48A3D"/>
+<rect x="311" y="458" width="120" height="70" fill="#D9B56A"/><rect x="433" y="458" width="120" height="70" fill="#4E8E2E"/><rect x="555" y="458" width="120" height="70" fill="#F6F1E7"/>
+<rect x="372" y="386" width="120" height="70" fill="#7DB255"/><rect x="494" y="386" width="120" height="70" fill="#B48A3D"/>
+</g>
+<g stroke="#05391E" stroke-opacity=".25" stroke-width="3"><path d="M280 530v70M310 530v70M340 530v70M402 530v70M432 530v70M462 530v70M524 530v70M554 530v70M584 530v70M646 530v70M676 530v70M706 530v70M341 458v70M371 458v70M401 458v70M463 458v70M493 458v70M523 458v70M585 458v70M615 458v70M645 458v70M402 386v70M432 386v70M462 386v70M524 386v70M554 386v70M584 386v70"/></g>
+<rect x="760" y="470" width="110" height="130" fill="#F6F1E7"/><rect x="775" y="490" width="80" height="20" fill="#05391E" opacity=".7"/><rect x="800" y="430" width="22" height="40" fill="#B48A3D"/>
+</svg>
