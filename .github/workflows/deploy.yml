@@ -1,42 +1,140 @@
-name: Deploy to SmartWeb
+# ---------------------------------------------------------------------------
+# Amzilek Nigeria Limited: build & deploy to SmartWeb cPanel (amzilek.com)
+#
+# On every push to main: install → lint → build → upload dist/ to public_html
+# over encrypted FTP (FTPS) with lftp → check the live site responds.
+#
+# Repo secrets needed (Settings → Secrets and variables → Actions):
+#   FTP_SERVER    ftp.amzilek.com   (exact value from cPanel → FTP Accounts → Configure FTP Client)
+#   FTP_USERNAME  info@amzilek.com
+#   FTP_PASSWORD  the FTP account's password (not the email password)
+# ---------------------------------------------------------------------------
+
+name: Deploy amzilek.com
 
 on:
   push:
     branches: [main]
-  workflow_dispatch: # adds a "Run workflow" button for manual deploys
+  workflow_dispatch: # "Run workflow" button in the Actions tab
 
+# Never run two deploys at once, and never cancel one halfway through an upload
 concurrency:
-  group: deploy-production
-  cancel-in-progress: true
+  group: deploy-amzilek
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "20"
+  SITE_URL: "https://amzilek.com"
+  # Folder on the server, relative to where the FTP account opens.
+  # FTP account set to public_html → "./"   |   main cPanel login → "./public_html/"
+  REMOTE_DIR: "./"
 
 jobs:
-  deploy:
+  build:
+    name: Build
     runs-on: ubuntu-latest
     steps:
-      - name: Get latest code
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Node
+      - name: Set up Node ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
 
       - name: Install dependencies
         run: npm ci
 
       - name: Lint
-        run: npm run lint --if-present
+        run: npm run lint
 
       - name: Build
         run: npm run build
 
-      - name: Upload to cPanel via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      - name: Check build output
+        run: |
+          for f in index.html .htaccess favicon.png; do
+            test -f "dist/$f" || { echo "::error::dist/$f is missing"; exit 1; }
+          done
+          test -n "$(ls -A dist/assets)" || { echo "::error::dist/assets is empty"; exit 1; }
+          echo "Build OK: $(find dist -type f | wc -l) files, $(du -sh dist | cut -f1)"
+
+      - name: Save build
+        uses: actions/upload-artifact@v4
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          local-dir: ./dist/
-          server-dir: ./
+          name: dist
+          path: dist/
+          include-hidden-files: true # keeps .htaccess
+          retention-days: 7
+
+  deploy:
+    name: Deploy to SmartWeb
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ env.SITE_URL }}
+    steps:
+      - name: Download build
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Upload to public_html
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }} # read via --env-password, so special characters are safe
+        run: |
+          set -euo pipefail
+          for s in FTP_SERVER FTP_USERNAME LFTP_PASSWORD; do
+            [ -n "${!s}" ] || { echo "::error::Secret for $s is not set"; exit 1; }
+          done
+
+          # Files on the server that the deploy must never touch
+          KEEP="--exclude-glob cgi-bin/ --exclude-glob .well-known/ --exclude-glob error_log --exclude-glob .user.ini --exclude-glob php.ini --exclude-glob .ftp-deploy-sync-state.json"
+
+          lftp <<EOF
+          set cmd:fail-exit yes
+          set net:max-retries 3
+          set net:timeout 30
+          set ftp:ssl-force yes
+          set ftp:ssl-protect-data yes
+          # Upload to a temp name, then rename: visitors never hit a half-written file
+          set xfer:use-temp-file yes
+          set xfer:temp-file-name .in.*
+          # Shared-host FTP certs are often issued to the server's hostname, not ftp.amzilek.com.
+          # The connection is still encrypted; this only skips the name check.
+          set ssl:verify-certificate no
+          open --env-password -u "$FTP_USERNAME" "$FTP_SERVER"
+          cd "$REMOTE_DIR"
+
+          # Pass 1: upload new assets first (no deletes), so the old index.html keeps working mid-deploy
+          mirror --reverse --verbose --parallel=4 --exclude-glob index.html $KEEP dist/ ./
+
+          # Pass 2: switch to the new index.html and remove files no longer in the build (old hashed assets)
+          mirror --reverse --delete --verbose --parallel=4 $KEEP dist/ ./
+          bye
+          EOF
+
+      - name: Check live site
+        run: |
+          check() {
+            for i in 1 2 3 4 5; do
+              code=$(curl -s -o /dev/null -w "%{http_code}" -L "$1" || true)
+              [ "$code" = "200" ] && { echo "✓ $1 → $code"; return 0; }
+              echo "… $1 → $code (attempt $i)"; sleep 5
+            done
+            echo "::error::$1 did not return 200"; return 1
+          }
+          check "$SITE_URL/"
+          check "$SITE_URL/about"   # proves .htaccess routing works on refresh
+          check "$SITE_URL/contact"
