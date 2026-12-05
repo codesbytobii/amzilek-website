@@ -27,7 +27,7 @@ permissions:
 
 env:
   NODE_VERSION: "20"
-  SITE_URL: "https://amzilek.com"
+  SITE_URL: "http://amzilek.com"
   # Folder on the server, relative to where the FTP account opens.
   # FTP account set to public_html → "./"   |   main cPanel login → "./public_html/"
   REMOTE_DIR: "./"
